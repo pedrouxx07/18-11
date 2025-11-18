@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; display: flex;
+               justify-content: center; align-items: center; height: 100vh; }
+
+        .container { background: white; padding: 20px; border-radius: 8px;
+                     width: 450px; box-shadow: 0 0 10px #0002; text-align: center; }
+
+        .option { padding: 10px; border: 1px solid #ccc; border-radius: 4px;
+                  margin: 5px 0; cursor: pointer; }
+
+        .option:hover { background: #f0f0f0; }
+
+        .selected { background: #d4edda; border-color: #a3cfbb; }
+
+        .wrong { background: #f8d7da !important; border-color: #f5c2c7 !important; }
+
+        button { width: 100%; padding: 10px; background: #4CAF50;
+                 color: white; border: none; margin-top: 10px; cursor: pointer; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Quiz</h2>
+    <div id="question"></div>
+    <div id="options"></div>
+    <button id="next-btn" class="hidden" onclick="nextQuestion()">Próxima</button>
+</div>
+
+<script>
+
+const currentUser = localStorage.getItem("currentUser");
+if (!currentUser) {
+  location.href = "index.html";
+}
+
+
+const MAX_WRONG = 5;
+const wrongKey = `wrong_${currentUser}`;
+let wrongCount = parseInt(sessionStorage.getItem(wrongKey)) || 0;
+
+function incrementWrongAndCheck() {
+  wrongCount = (parseInt(sessionStorage.getItem(wrongKey)) || 0) + 1;
+  sessionStorage.setItem(wrongKey, wrongCount);
+  if (wrongCount >= MAX_WRONG) {
+    handleMaxWrongReached();
+    return true;
+  }
+  return false;
+}
+
+function handleMaxWrongReached() {
+
+    alert('Você errou 5 vezes. Quiz finalizado.');
+
+    localStorage.removeItem('currentUser');
+  sessionStorage.removeItem(wrongKey);
+  location.href = 'index.html';
+}
+
+const questions = [
+    { question: "Qual é a capital do Brasil?",
+      options: ["São Paulo", "Rio de Janeiro", "Brasília", "Belo Horizonte"],
+      answer: "Brasília" },
+
+    { question: "Quanto é 2 + 2?",
+      options: ["3", "4", "5", "6"],
+      answer: "4" },
+
+    { question: "Qual é o maior planeta do sistema solar?",
+      options: ["Terra", "Marte", "Júpiter", "Saturno"],
+      answer: "Júpiter" },
+
+    { question: "Quem pintou a Mona Lisa?",
+      options: ["Leonardo da Vinci", "Michelangelo", "Van Gogh", "Picasso"],
+      answer: "Leonardo da Vinci" },
+
+    { question: "Qual é o elemento químico representado pelo símbolo O?",
+      options: ["Ouro", "Osmio", "Oxigênio", "Oganessônio"],
+      answer: "Oxigênio" },
+
+    { question: "Em que continente fica o Egito?",
+      options: ["Ásia", "Europa", "África", "Oceania"],
+      answer: "África" },
+
+    { question: "Qual é o idioma mais falado no mundo?",
+      options: ["Inglês", "Mandarim", "Espanhol", "Hindi"],
+      answer: "Mandarim" },
+
+    { question: "Qual é o rio mais longo do mundo?",
+      options: ["Nilo", "Amazonas", "Yangtzé", "Mississipi"],
+      answer: "Amazonas" },
+
+    { question: "Quem foi o primeiro homem a pisar na Lua?",
+      options: ["Yuri Gagarin", "Neil Armstrong", "Buzz Aldrin", "Alan Shepard"],
+      answer: "Neil Armstrong" },
+
+    { question: "Qual é o país mais populoso do mundo?",
+      options: ["Índia", "China", "Estados Unidos", "Indonésia"],
+      answer: "Índia" },
+
+    { question: "Qual é o maior oceano do mundo?",
+      options: ["Atlântico", "Índico", "Ártico", "Pacífico"],
+      answer: "Pacífico" },
+
+    { question: "Em que ano ocorreu a Independência do Brasil?",
+      options: ["1500", "1822", "1889", "1910"],
+      answer: "1822" },
+
+    { question: "Qual é o metal líquido à temperatura ambiente?",
+      options: ["Mercúrio", "Sódio", "Potássio", "Ferro"],
+      answer: "Mercúrio" },
+
+    { question: "Qual é o maior animal terrestre?",
+      options: ["Tigre", "Elefante Africano", "Hipopótamo", "Rinoceronte"],
+      answer: "Elefante Africano" },
+
+    { question: "Qual país é conhecido como Terra do Sol Nascente?",
+      options: ["China", "Coreia do Sul", "Tailândia", "Japão"],
+      answer: "Japão" },
+
+    { question: "Qual é o órgão responsável por bombear sangue no corpo humano?",
+      options: ["Pulmão", "Fígado", "Coração", "Rim"],
+      answer: "Coração" },
+
+    { question: "Quantos dias tem um ano bissexto?",
+      options: ["364", "365", "366", "367"],
+      answer: "366" },
+
+    { question: "Qual é o esporte mais popular do mundo?",
+      options: ["Basquete", "Tênis", "Futebol", "Críquete"],
+      answer: "Futebol" },
+
+    { question: "Qual é a montanha mais alta do mundo?",
+      options: ["K2", "Kangchenjunga", "Everest", "Makalu"],
+      answer: "Everest" },
+
+    { question: "Qual é o país conhecido por inventar a pizza?",
+      options: ["França", "Espanha", "Itália", "Grécia"],
+      answer: "Itália" }
+];
+
+let index = 0;
+let score = 0;
+
+function loadQuestion() {
+    const q = questions[index];
+    document.getElementById("question").textContent = q.question;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach(opt => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.textContent = opt;
+    div.onclick = () => selectOption(div, opt);
+        optionsDiv.appendChild(div);
+    });
+
+    document.getElementById("next-btn").classList.add("hidden");
+}
+
+function selectOption(element, selected) {
+    document.querySelectorAll(".option").forEach(o => {
+        o.classList.remove("selected");
+        o.classList.remove("wrong");
+    });
+
+    if (selected === questions[index].answer) {
+        element.classList.add("selected");
+        score++;
+    } else {
+        element.classList.add("wrong");
+
+    // incrementar contador de erros e checar se atingiu o máximo
+    const reached = incrementWrongAndCheck();
+
+    document.querySelectorAll(".option").forEach(opt => {
+      if (opt.textContent === questions[index].answer) {
+        opt.classList.add("selected");
+      }
+    });
+
+    if (reached) {
+      // se já atingiu o máximo, não permitir continuar
+      return;
+    }
+    }
+
+    document.getElementById("next-btn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+    index++;
+    if (index < questions.length) loadQuestion();
+    else endQuiz();
+}
+
+function endQuiz() {
+    alert(`Você acertou ${score} de ${questions.length}!`);
+    location.href = "index.html";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>

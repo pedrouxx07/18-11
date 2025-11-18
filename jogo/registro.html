@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            box-shadow: 0 0 10px #0002;
+            text-align: center;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Cadastro</h2>
+    <input type="text" id="registrar-usuario" placeholder="Usuário">
+    <input type="password" id="registrar-senha" placeholder="Senha">
+    <button id="btn-register" onclick="register()">Cadastrar</button>
+    <p id="register-message" style="color:#c00; min-height:1.2em;"></p>
+    <p>Já tem conta? <a href="index.html">Faça login</a></p>
+</div>
+
+<script>
+// Cadastro client-side usando localStorage (não depende de servidor)
+function register() {
+    const username = document.getElementById("registrar-usuario").value.trim();
+    const password = document.getElementById("registrar-senha").value;
+    const msgEl = document.getElementById('register-message');
+
+    msgEl.textContent = '';
+
+    if (!username || !password) {
+        msgEl.textContent = 'Preencha usuário e senha.';
+        return;
+    }
+
+    // carregar usuários existentes do localStorage
+    const users = JSON.parse(localStorage.getItem('users')) || {};
+
+    if (users[username]) {
+        msgEl.textContent = 'Usuário já existe!';
+        return;
+    }
+
+    // salvar usuário (senha em texto simples — aceitável apenas para exercícios locais)
+    users[username] = password;
+    localStorage.setItem('users', JSON.stringify(users));
+
+    // definir usuário atual e ir para o quiz
+    localStorage.setItem('currentUser', username);
+    alert('Cadastro realizado com sucesso!');
+    location.href = 'quiz.html';
+}
+</script>
+
+</body>
+</html>
